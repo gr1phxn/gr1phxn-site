@@ -1,0 +1,35 @@
+const CLIENT_ID = 'YOUR_CLIENT_ID'; // Replace with your SoundCloud API client ID
+const USERNAME = 'gr1phxn';
+
+async function getUserId(username) {
+  const res = await fetch(`https://api-v2.soundcloud.com/resolve?url=https://soundcloud.com/${username}&client_id=${CLIENT_ID}`);
+  const data = await res.json();
+  return data.id;
+}
+
+async function fetchTracks(userId) {
+  const res = await fetch(`https://api-v2.soundcloud.com/users/${userId}/tracks?client_id=${CLIENT_ID}`);
+  const data = await res.json();
+  return data.collection;
+}
+
+function renderGallery(tracks) {
+  const gallery = document.querySelector('.gallery');
+  tracks.forEach(track => {
+    const img = document.createElement('img');
+    img.src = track.artwork_url || track.user.avatar_url;
+    img.alt = track.title;
+    img.className = 'gallery-item';
+    gallery.appendChild(img);
+  });
+}
+
+(async function initGallery() {
+  try {
+    const userId = await getUserId(USERNAME);
+    const tracks = await fetchTracks(userId);
+    renderGallery(tracks);
+  } catch (err) {
+    console.error('Error loading SoundCloud gallery:', err);
+  }
+})();
